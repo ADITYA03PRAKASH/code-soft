@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Simple Tic Tac Toe AI</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #fafafa;
+      text-align: center;
+      margin-top: 50px;
+    }
+    h2 { color: #333; }
+    #game {
+      display: grid;
+      grid-template-columns: repeat(3, 100px);
+      grid-gap: 5px;
+      justify-content: center;
+      margin: 20px auto;
+    }
+    .box {
+      width: 100px;
+      height: 100px;
+      background: white;
+      border: 2px solid #555;
+      font-size: 2em;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .box:hover { background: #f0f0f0; }
+    button {
+      padding: 8px 15px;
+      border: none;
+      background: #007bff;
+      color: white;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 15px;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>🎮 Tic Tac Toe vs Computer</h2>
+  <div id="game"></div>
+  <p id="info">Your turn (You = X)</p>
+  <button onclick="restart()">Restart</button>
+
+  <script>
+    const player = "X";
+    const ai = "O";
+    let board = ["", "", "", "", "", "", "", "", ""];
+
+    const game = document.getElementById("game");
+    const info = document.getElementById("info");
+
+    // create 9 boxes
+    for (let i = 0; i < 9; i++) {
+      let box = document.createElement("div");
+      box.className = "box";
+      box.addEventListener("click", () => playMove(i));
+      game.appendChild(box);
+    }
+
+    function playMove(i) {
+      if (board[i] !== "" || checkWin(board)) return;
+      board[i] = player;
+      draw();
+
+      if (checkWin(board)) return info.textContent = "🎉 You Win!";
+      if (isFull(board)) return info.textContent = "Draw Game!";
+
+      // Computer plays after small delay
+      setTimeout(aiMove, 500);
+    }
+
+    function aiMove() {
+      // Try to win or block player
+      let move = findBestMove();
+      board[move] = ai;
+      draw();
+
+      if (checkWin(board)) return info.textContent = "💻 Computer Wins!";
+      if (isFull(board)) info.textContent = "Draw Game!";
+    }
+
+    function findBestMove() {
+      // check if AI can win
+      for (let i = 0; i < 9; i++) {
+        if (board[i] === "") {
+          board[i] = ai;
+          if (checkWin(board)) { board[i] = ""; return i; }
+          board[i] = "";
+        }
+      }
+      // block player if they can win next
+      for (let i = 0; i < 9; i++) {
+        if (board[i] === "") {
+          board[i] = player;
+          if (checkWin(board)) { board[i] = ""; return i; }
+          board[i] = "";
+        }
+      }
+      // otherwise, take center or any empty
+      if (board[4] === "") return 4;
+      const empty = board.map((v, i) => v === "" ? i : null).filter(v => v !== null);
+      return empty[Math.floor(Math.random() * empty.length)];
+    }
+
+    function draw() {
+      const boxes = document.getElementsByClassName("box");
+      for (let i = 0; i < 9; i++) boxes[i].textContent = board[i];
+    }
+
+    function checkWin(b) {
+      const combos = [
+        [0,1,2],[3,4,5],[6,7,8],
+        [0,3,6],[1,4,7],[2,5,8],
+        [0,4,8],[2,4,6]
+      ];
+      return combos.some(([a,bx,c]) => b[a] && b[a] === b[bx] && b[a] === b[c]);
+    }
+
+    function isFull(b) {
+      return b.every(x => x !== "");
+    }
+
+    function restart() {
+      board = ["", "", "", "", "", "", "", "", ""];
+      draw();
+      info.textContent = "Your turn (You = X)";
+    }
+  </script>
+
+</body>
+</html>
